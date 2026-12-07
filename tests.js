@@ -24,6 +24,8 @@ const exercises=require('./exercise-data.js');
 for(const routine of routines) for(const [name] of routine.ex){const x=exercises[name];assert.ok(x, name);assert.equal(x.images.length,2,name);assert.ok(x.steps.length>=3 && x.errors.length>=2 && x.primary && x.secondary,name)}
 for(const [name,x] of Object.entries(exercises))for(const image of x.images){assert.ok(fs.existsSync(image),`${name}: ${image}`);assert.ok(sw.includes('./'+image),image)}
 for(const technique of ['crol','tabla','flotar','caminar']){const image=`img/ej/nadar-${technique}.svg`;assert.ok(fs.existsSync(image));assert.ok(sw.includes('./'+image))}
+{const match=sw.match(/const ASSETS=(\[[\s\S]*?\]);/);const assets=new Function(`return ${match[1]}`)();for(const asset of assets)assert.ok(fs.existsSync(asset==='./'?'.':asset.replace(/^\.\//,'')),`ASSETS inexistente: ${asset}`);assert.ok(assets.includes('./assets/avatar/etapa1.webp'))}
+assert.match(sw,/johan-pwa-v6/);
 assert.equal(SWIM_PLAN.length,8);assert.deepEqual(SWIM_PLAN.map(x=>x.week),[1,2,3,4,5,6,7,8]);assert.match(SWIM_PLAN[3].block,/descarga/i);assert.match(SWIM_PLAN[7].block,/descarga/i);assert.equal(swimWeek([]),1);assert.equal(swimWeek([{},{}]),2);assert.equal(swimWeek(Array(20).fill({})),8);
 const cardioState={profile:{defaultCardio:'Nadar'},cardio:{'2026-01-01':{choice:'Otro',other:'Baile'}}};assert.equal(cardioForDay(cardioState,'2026-01-01').other,'Baile');assert.equal(cardioForDay(cardioState,'2026-01-02').choice,'Nadar');
 assert.ok(sw.includes('./exercise-data.js'));assert.ok(fs.readdirSync('img/ej').reduce((n,f)=>n+fs.statSync('img/ej/'+f).size,0)<3_000_000);
@@ -40,12 +42,16 @@ assert.equal(nextWeight([[{weight:20,reps:10}]],8,12,2.5),20);
 assert.equal(nextWeight([[{weight:20,reps:12}]],8,12,2.5,6),12.5);
 assert.equal(nextWeight([],8,12,1),null);
 for(const name of ['Movilidad de hombros','Banda elástica','Rotación de hombros','Bicicleta','Sentadilla sin peso','Caminar']){assert.ok(exercises[name],name);for(const image of exercises[name].images){assert.ok(fs.existsSync(image),image);assert.ok(sw.includes('./'+image),image)}}
-assert.match(sw,/johan-pwa-v5/);
 console.log('Cálculos, calentamientos y cardio: correctos.');
 
 const {migrateData,avatarLevel,suggestion,resolveExercise,calculateAwards}=require('./app.js');
 const migrated=migrateData(data);assert.equal(migrated.sets.length,1);assert.deepEqual(migrated.profile.days,data.profile.days);assert.equal(migrated.voice,true);
 assert.equal(avatarLevel(30),3);assert.equal(avatarLevel(0),1);
+assert.equal(avatarLevel(11),1);assert.equal(avatarLevel(12),2);assert.equal(avatarLevel(29),2);assert.equal(avatarLevel(100),5);
+const {LEVEL_NAMES}=require('./app.js');
+assert.equal(LEVEL_NAMES.length,5);
+for(let lvl=1;lvl<=5;lvl++)assert.ok(fs.existsSync(`assets/avatar/etapa${lvl}.webp`),lvl);
+assert.ok(!fs.existsSync('assets/avatar/etapa1.svg')&&!fs.existsSync('assets/avatar/etapa1.png'),'avatar viejo eliminado');
 assert.equal(suggestion([[{weight:20,reps:12},{weight:20,reps:12}]],2,12,'barra').weight,22.5);
 assert.equal(suggestion([[{weight:20,reps:11}]],2,12,'barra').weight,20);
 assert.equal(suggestion([[{weight:20,reps:12}]],1,12,'barra',6).weight,12);
@@ -54,6 +60,20 @@ assert.ok(calculateAwards({...migrated,sessions:[{date:'2026-12-01'}]},'2026-12-
 for(const routine of routines)for(const [name] of routine.ex){assert.ok(exercises.ALTERNATIVES[name].length,name);for(const alt of exercises.ALTERNATIVES[name])for(const img of exercises[alt].images)assert.ok(fs.existsSync(img),img)}
 for(const x of Object.values(exercises))for(const tip of x.steps)assert.doesNotMatch(tip,/ \.$/);
 for(const file of fs.readdirSync('assets/avatar')){assert.ok(sw.includes('./assets/avatar/'+file),file)}
+
+// Manifiesto de ilustraciones con el avatar (ejercicio por ejercicio)
+const EXERCISE_AVATAR_IMAGES=require('./exercise-images.js');
+const knownIds=new Set(Object.values(exercises).map(x=>x.id));
+assert.ok(Object.keys(EXERCISE_AVATAR_IMAGES).length>0,'exercise-images.js no debe estar vacío');
+for(const [exid,paths] of Object.entries(EXERCISE_AVATAR_IMAGES)){
+ assert.ok(knownIds.has(exid),`id desconocido en exercise-images.js: ${exid}`);
+ assert.equal(paths.length,2,exid);
+ for(const p of paths){assert.ok(fs.existsSync(p),p);assert.ok(sw.includes('./'+p),p);assert.ok(fs.statSync(p).size<90*1024,`${p} supera 90 KB`)}
+}
+for(const file of fs.readdirSync('assets/ex-avatar')){assert.ok(sw.includes('./assets/ex-avatar/'+file),file)}
+assert.ok(sw.includes('./exercise-images.js'));
+// Upright_Barbell_Row (Jalón al mentón) todavía no tiene fuente en avatar-ex: debe caer a la foto de img/ej.
+assert.ok(!EXERCISE_AVATAR_IMAGES['Upright_Barbell_Row'],'Jalón al mentón debería seguir usando el respaldo de img/ej');
 
 // Migración y equipo concreto: los datos previos sobreviven y la selección nueva se conserva.
 const oldGym=migrateData({...data,gym:['barra','mancuernas','máquina','ninguno']});
@@ -74,4 +94,5 @@ assert.equal(suggestion([],3,12,'kettlebell').weight,8);
 assert.equal(suggestion([],3,12,'peso corporal').weight,0);
 assert.equal(calculateAwards({...migrated,sessions:[{date:'2026-12-01'}]},'2026-12-01').sesiones1,'Primera sesión');
 assert.match(fs.readFileSync('index.html','utf8'),/rel="icon" href="\.\/icon-192.png"/);
+assert.match(fs.readFileSync('index.html','utf8'),/<script src="\.\/exercise-images\.js">/);
 console.log('Migración, equipo y pesos iniciales: correctos.');

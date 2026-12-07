@@ -27,3 +27,18 @@ for(const technique of ['crol','tabla','flotar','caminar']){const image=`img/ej/
 assert.equal(SWIM_PLAN.length,8);assert.deepEqual(SWIM_PLAN.map(x=>x.week),[1,2,3,4,5,6,7,8]);assert.match(SWIM_PLAN[3].block,/descarga/i);assert.match(SWIM_PLAN[7].block,/descarga/i);assert.equal(swimWeek([]),1);assert.equal(swimWeek([{},{}]),2);assert.equal(swimWeek(Array(20).fill({})),8);
 const cardioState={profile:{defaultCardio:'Nadar'},cardio:{'2026-01-01':{choice:'Otro',other:'Baile'}}};assert.equal(cardioForDay(cardioState,'2026-01-01').other,'Baile');assert.equal(cardioForDay(cardioState,'2026-01-02').choice,'Nadar');
 assert.ok(sw.includes('./exercise-data.js'));assert.ok(fs.readdirSync('img/ej').reduce((n,f)=>n+fs.statSync('img/ej/'+f).size,0)<3_000_000);
+const {volume,streak,personalRecords,nextWeight}=require('./app.js');
+assert.equal(volume([{weight:20,reps:10},{weight:2.5,reps:8}]),220);
+const streakSessions=['2026-11-23','2026-11-25','2026-11-27','2026-11-30','2026-12-02','2026-12-04'].map(date=>({date}));
+assert.equal(streak(streakSessions,'2026-12-06'),2);
+assert.equal(streak(streakSessions,'2026-12-07'),2);
+assert.equal(streak(streakSessions,'2026-12-14'),0);
+assert.deepEqual(personalRecords([{exercise:'Remo',weight:12},{exercise:'Remo',weight:11}],[{exercise:'Remo',weight:10}]),['Remo']);
+assert.deepEqual(personalRecords([{exercise:'Remo',weight:10}],[{exercise:'Remo',weight:10}]),[]);
+assert.equal(nextWeight([[{weight:20,reps:12},{weight:20,reps:12}]],8,12,2.5),22.5);
+assert.equal(nextWeight([[{weight:20,reps:10}]],8,12,2.5),20);
+assert.equal(nextWeight([[{weight:20,reps:12}]],8,12,2.5,6),12.5);
+assert.equal(nextWeight([],8,12,1),null);
+for(const name of ['Movilidad de hombros','Banda elástica','Rotación de hombros','Bicicleta','Sentadilla sin peso','Caminar']){assert.ok(exercises[name],name);for(const image of exercises[name].images){assert.ok(fs.existsSync(image),image);assert.ok(sw.includes('./'+image),image)}}
+assert.match(sw,/johan-pwa-v4/);
+console.log('Cálculos, calentamientos y cardio: correctos.');

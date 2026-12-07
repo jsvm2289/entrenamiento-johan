@@ -1,27 +1,15 @@
 # Entrenamiento Johan
 
-PWA estática sin cuenta ni servidor. Sirve esta carpeta por HTTPS (o localhost para desarrollo); todas las rutas son relativas y funcionan bajo una subcarpeta. Para regenerar los iconos: `python3 generate-icons.py`. Para comprobar lógica y archivos: `node tests.js`.
+App local para seguir el plan de entrenamiento, registrar series y consultar ejercicios sin conexión.
 
-## iPhone
+## Instalar en iPhone
 
-Abre la URL publicada en Safari, pulsa Compartir y después «Agregar a inicio». Abre la app desde el icono una vez con conexión para preparar el uso sin conexión. El sonido del temporizador se habilita al tocar «Iniciar descanso»; la vibración y mantener la pantalla activa dependen del dispositivo. Si se suspende la app, el aviso puede retrasarse hasta que vuelva a estar activa.
+Abre la app en Safari, toca Compartir y elige «Agregar a pantalla de inicio». Ábrela una vez con conexión para descargar las imágenes y habilitar el uso sin conexión.
 
 ## Respaldo
 
-En Perfil, exporta el JSON y guárdalo en Archivos periódicamente: iOS puede eliminar datos de sitios no utilizados. Para restaurar, selecciona el archivo o pega su contenido y confirma; la importación reemplaza los datos actuales. El almacenamiento es local a cada dispositivo/navegador.
+En Más → Respaldo, exporta el archivo JSON y guárdalo en Archivos. Importarlo reemplaza los datos del dispositivo. Conserva copias periódicas: los datos se guardan en el navegador.
 
-## Preguntas para Johan
+La racha cuenta semanas consecutivas con al menos tres días de entrenamiento; la semana actual aún en curso no rompe la racha. Cada sexta semana desde el inicio es de descarga.
 
-- ¿Cuáles son tu peso y cintura actuales, y deseas registrarlos?
-- ¿Qué equipo tienes disponible y qué cuatro días puedes entrenar?
-- ¿Cuál es tu experiencia entrenando y qué cargas utilizas actualmente?
-- ¿Tienes lesiones, dolor, limitaciones o alguna recomendación médica relevante?
-- ¿Cuándo comenzaste o comenzarás el plan? ¿Puedes confirmar con Isabella las interpretaciones del glosario?
-
-## Ejercicios y cardio
-
-La biblioteca, accesible desde Rutina y Perfil, reúne fotos de inicio y final, instrucciones y alternativas. Las imágenes están optimizadas y se guardan sin conexión junto con la app después de abrirla en línea. Fotos de free-exercise-db (dominio público / Unlicense); ilustraciones acuáticas originales. Las animaciones pueden pausarse o mostrarse lado a lado.
-
-En Hoy elige el cardio de cada fecha, incluso en descanso. El valor sugerido y el largo de piscina se configuran en Perfil. Natación ofrece ocho semanas ajustables y registra una sesión por fecha, con minutos o largos y esfuerzo; la semana automática avanza cada dos sesiones. Las elecciones y sesiones también viajan en los respaldos JSON. Para servir localmente: `python3 -m http.server 8000` y abrir `http://localhost:8000`.
-
-Pregunta pendiente adicional para Johan: ¿cuántos metros mide el largo de la piscina del edificio?
+Para verificar: `node tests.js`.

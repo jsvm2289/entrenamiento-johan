@@ -40,5 +40,38 @@ assert.equal(nextWeight([[{weight:20,reps:10}]],8,12,2.5),20);
 assert.equal(nextWeight([[{weight:20,reps:12}]],8,12,2.5,6),12.5);
 assert.equal(nextWeight([],8,12,1),null);
 for(const name of ['Movilidad de hombros','Banda elástica','Rotación de hombros','Bicicleta','Sentadilla sin peso','Caminar']){assert.ok(exercises[name],name);for(const image of exercises[name].images){assert.ok(fs.existsSync(image),image);assert.ok(sw.includes('./'+image),image)}}
-assert.match(sw,/johan-pwa-v4/);
+assert.match(sw,/johan-pwa-v5/);
 console.log('Cálculos, calentamientos y cardio: correctos.');
+
+const {migrateData,avatarLevel,suggestion,resolveExercise,calculateAwards}=require('./app.js');
+const migrated=migrateData(data);assert.equal(migrated.sets.length,1);assert.deepEqual(migrated.profile.days,data.profile.days);assert.equal(migrated.voice,true);
+assert.equal(avatarLevel(30),3);assert.equal(avatarLevel(0),1);
+assert.equal(suggestion([[{weight:20,reps:12},{weight:20,reps:12}]],2,12,'barra').weight,22.5);
+assert.equal(suggestion([[{weight:20,reps:11}]],2,12,'barra').weight,20);
+assert.equal(suggestion([[{weight:20,reps:12}]],1,12,'barra',6).weight,12);
+assert.equal(resolveExercise('Face pull',migrated.gym,exercises,exercises.ALTERNATIVES).name,'Pájaros sentado');
+assert.ok(calculateAwards({...migrated,sessions:[{date:'2026-12-01'}]},'2026-12-01').sesiones1);
+for(const routine of routines)for(const [name] of routine.ex){assert.ok(exercises.ALTERNATIVES[name].length,name);for(const alt of exercises.ALTERNATIVES[name])for(const img of exercises[alt].images)assert.ok(fs.existsSync(img),img)}
+for(const x of Object.values(exercises))for(const tip of x.steps)assert.doesNotMatch(tip,/ \.$/);
+for(const file of fs.readdirSync('assets/avatar')){assert.ok(sw.includes('./assets/avatar/'+file),file)}
+
+// Migración y equipo concreto: los datos previos sobreviven y la selección nueva se conserva.
+const oldGym=migrateData({...data,gym:['barra','mancuernas','máquina','ninguno']});
+assert.deepEqual(oldGym.sets,data.sets);
+assert.deepEqual(oldGym.gym,['barra','mancuernas','banco plano','banco inclinable','paralelas','banda elástica','rodillo','bicicleta']);
+assert.deepEqual(migrateData({...oldGym,gym:['polea']}).gym,['polea']);
+for(const name of ['Banda elástica','Rotación de hombros','Bicicleta'])assert.equal(resolveExercise(name,oldGym.gym,exercises,exercises.ALTERNATIVES).name,name);
+assert.equal(exercises['Sentadilla goblet'].equipment,'mancuernas');
+assert.equal(exercises['Crunch con mancuerna'].equipment,'mancuernas');
+assert.deepEqual(exercises['Curl femoral'].requirements,[]);
+assert.deepEqual(exercises.Caminar.requirements,['caminadora']);
+const warmups=['Movilidad de hombros','Banda elástica','Rotación de hombros','Bicicleta','Sentadilla sin peso','Caminar','Estiramiento de pecho','Estiramiento de piernas'];
+for(const name of warmups)for(const alt of exercises.ALTERNATIVES[name])assert.ok(warmups.includes(alt),`${name}: ${alt}`);
+assert.equal(suggestion([],3,12,'barra').weight,20);
+assert.equal(suggestion([],3,12,'mancuernas').weight,6);
+assert.equal(suggestion([],3,12,'polea').weight,10);
+assert.equal(suggestion([],3,12,'kettlebell').weight,8);
+assert.equal(suggestion([],3,12,'peso corporal').weight,0);
+assert.equal(calculateAwards({...migrated,sessions:[{date:'2026-12-01'}]},'2026-12-01').sesiones1,'Primera sesión');
+assert.match(fs.readFileSync('index.html','utf8'),/rel="icon" href="\.\/icon-192.png"/);
+console.log('Migración, equipo y pesos iniciales: correctos.');
